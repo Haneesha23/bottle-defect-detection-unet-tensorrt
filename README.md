@@ -1,4 +1,5 @@
 # Bottle Defect Detection using U-Net and TensorRT
+
 ## Project Overview
 
 This project performs bottle defect detection using a U-Net based semantic segmentation model. The model was trained using a modified MVTec AD Bottle dataset and deployed on an NVIDIA Jetson Orin NX platform using TensorRT for optimized inference.
@@ -10,59 +11,75 @@ Dataset Source: MVTec AD Bottle Dataset
 The original MVTec AD training dataset contains only good samples. To enable supervised segmentation training, defective samples from the testing dataset were copied into the training dataset.
 
 ## Training Dataset
-Good Images: 209
-Broken Small Defects: 44
-Broken Large Defects: 40
-Contamination Defects: 42
-Testing Dataset
-Test Images: 83
-Ground Truth Masks: 63
+
+Category| Count
+Good Images| 209
+Broken Small Defects| 44
+Broken Large Defects| 40
+Contamination Defects| 42
+
+## Testing Dataset
+
+Category| Count
+Test Images| 83
+Ground Truth Masks| 63
 
 ## Model Architecture
-Model: U-Net
-Framework: PyTorch
-Implementation: Custom U-Net (models/unet.py)
-Task: Semantic Segmentation
-Input Size: 256 × 256
-Output: Binary Defect Mask
+ 
+- Model: U-Net
+- Framework: PyTorch
+- Implementation: Custom U-Net ("unet.py")
+- Task: Semantic Segmentation
+- Input Size: 256 × 256
+- Output: Binary Defect Mask
 
 ## Why U-Net?
-Pixel-level defect localization
-Segmentation instead of image classification
-Precise identification of defect regions
+
+- Pixel-level defect localization
+- Segmentation instead of image classification
+- Precise identification of defect regions
 
 ## Training Configuration
-Epochs: 80
-Batch Size: 4
-Learning Rate: 0.001
-Optimizer: Adam
-Loss Function: BCEWithLogitsLoss
-Training Platform: Linux GPU System
+
+Parameter| Value
+Epochs| 80
+Batch Size| 4
+Learning Rate| 0.001
+Optimizer| Adam
+Loss Function| BCEWithLogitsLoss
+Training Platform| Linux GPU System
 
 ## Evaluation Results
-Metric	         Value
-Precision	96.92%
-Recall	        100.00%
-Accuracy	97.59%
-F1-Score	98.44%
+
+Metric| Value
+Precision| 96.92%
+Recall| 100.00%
+Accuracy| 97.59%
+F1-Score| 98.44%
+
 ## Confusion Matrix
-TP: 63
-FP: 2
-FN: 0
-TN: 18
+
+Metric| Value
+TP    |     63
+FP    |      2
+FN    |      0
+TN    |     18
 
 Training loss reduced from approximately 0.25 to 0.01 over 80 epochs.
 
-## Generated outputs:
+Generated Outputs
 
-outputs/loss_graph.png
+- "loss_graph.png"
+- "prediction_result.png"
 
-## Deployment Pipeline
+
+## Project Workflow
+
 Dataset Preparation
         ↓
 U-Net Training
         ↓
-PyTorch Validation
+PyTorch Evaluation
         ↓
 ONNX Export
         ↓
@@ -74,10 +91,81 @@ Jetson Deployment
         ↓
 TensorRT Inference Validation
 
+
+## Stage-wise Results
+
+Stage| Result
+Dataset Preparation| Modified MVTec Bottle dataset prepared
+U-Net Training| Training loss reduced from ~0.25 to ~0.01
+Model Evaluation| Accuracy: 97.59%, Precision: 96.92%, Recall: 100%, F1: 98.44%
+ONNX Export| Successfully exported to ONNX format
+ONNX Verification| ONNX output successfully verified
+TensorRT Conversion| TensorRT engine generated successfully
+Jetson Deployment| Successfully deployed on NVIDIA Jetson Orin NX
+TensorRT Inference| Inference executed successfully on Jetson
+TensorRT Inference Time| ~0.83 seconds per image
+
+
+## Reproducing the Results
+
+1. Train the U-Net Model
+
+python train.py
+
+This trains the U-Net model and generates the trained PyTorch model.
+
+2. Evaluate the Model
+
+python evaluate.py
+
+Generates segmentation evaluation results.
+
+3. Perform Image-wise Evaluation
+
+python imagewise_evaluate.py
+
+Calculates image-level performance metrics such as Accuracy, Precision, Recall and F1 Score.
+
+4. Export the Model to ONNX
+
+python export_onnx.py
+
+Converts the trained PyTorch model into ONNX format.
+
+5. Verify ONNX Conversion
+
+python verify_onnx.py
+
+Verifies that the ONNX model produces valid outputs.
+
+6. Generate TensorRT Engine
+
+Convert the ONNX model into a TensorRT engine on the NVIDIA Jetson Orin NX platform.
+
+7. Run TensorRT Inference
+
+Run inference using the generated TensorRT engine on Jetson and validate the output.
+
 ## Model Files
-final_unet_model.pth – Trained PyTorch Model
-final_unet_model.onnx – Exported ONNX Model
-final_unet_model.engine – TensorRT Engine
+
+File| Description
+final_unet_model.pth| Trained PyTorch model
+final_unet_model.onnx| Exported ONNX model
+final_unet_model.engine| TensorRT optimized model
+
+## File Descriptions
+
+File                  | Purpose
+train.py              | Trains the U-Net model
+evaluate.py           | Evaluates segmentation performance
+imagewise_evaluate.py | Performs image-level evaluation
+predict.py            | Generates predictions using the trained model
+compare_results.py    | Compares prediction outputs with reference results
+create_good_masks.py  | Generates masks for good images
+export_onnx.py        | Exports PyTorch model to ONNX
+verify_onnx.py        | Verifies ONNX model output
+unet.py               | Contains U-Net architecture implementation
+
 
 ## Jetson Deployment
 
@@ -87,51 +175,48 @@ NVIDIA Jetson Orin NX Engineering Reference Developer Kit
 
 Tensor Shapes
 
-Input: (1, 3, 256, 256)
-Output: (1, 1, 256, 256)
+- Input: "(1, 3, 256, 256)"
+- Output: "(1, 1, 256, 256)"
 
-TensorRT inference was successfully validated using both dataset images and external bottle images.
+TensorRT Performance
 
-## Project Structure
-haneesha/
-├── bottle/
-├── models/
-│   ├── unet.py
-│   ├── model_full_dataset.pth
-│   ├── final_unet_model.pth
-│   └── final_unet_model.onnx
-├── outputs/
-│   ├── loss_graph.png
-│   └── prediction_result.png
-├── train.py
-├── predict.py
-├── evaluate.py
-├── imagewise_evaluate.py
-├── export_onnx.py
-├── verify_onnx.py
-└── create_good_masks.py
+- TensorRT Engine: "final_unet_model.engine"
+- TensorRT Inference Time: ~0.83 seconds per image
 
-# Current Status
-## Completed
-Dataset Preparation
-U-Net Training
-Model Evaluation
-ONNX Export
-ONNX Verification
-TensorRT Conversion
-Jetson Deployment
-Static Image Inference
-External Image Testing
-## Pending
-Camera Integration
-Real-Time Defect Detection
+Deployment Note
 
-# Technologies Used
-Python
-PyTorch
-OpenCV
-NumPy
-ONNX
-TensorRT
-NVIDIA Jetson Orin NX
-MVTec AD Dataset
+Model evaluation metrics were generated using the PyTorch implementation on the training workstation. TensorRT deployment was validated separately on NVIDIA Jetson Orin NX through inference execution.
+
+
+## Current Status
+
+Completed
+
+- Dataset Preparation
+- U-Net Training
+- Model Evaluation
+- ONNX Export
+- ONNX Verification
+- TensorRT Conversion
+- Jetson Deployment
+- Static Image Inference
+- External Image Testing
+
+Pending
+
+- Full TensorRT Evaluation on Complete Test Dataset
+- Performance Benchmarking on Jetson
+- Camera Integration
+- Real-Time Defect Detection
+
+
+## Technologies Used
+
+- Python
+- PyTorch
+- OpenCV
+- NumPy
+- ONNX
+- TensorRT
+- NVIDIA Jetson Orin NX
+- MVTec AD Bottle Dataset
