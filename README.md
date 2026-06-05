@@ -249,7 +249,6 @@ Completed
 - TensorRT Conversion
 - Jetson Deployment
 - Static Image Inference
-- External Image Testing
 
 Pending
 
